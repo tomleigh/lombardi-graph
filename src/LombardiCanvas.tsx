@@ -2,7 +2,6 @@ import React, { useEffect, useRef } from 'react'
 import classes from './LombardiCanvas.module.scss'
 
 export const LombardiCanvas = () => {
-
   const ref = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
@@ -12,42 +11,40 @@ export const LombardiCanvas = () => {
     const context = canvas.getContext('2d')
     if (!context) return
 
-    // Set canvas size
     const resizeCanvas = () => {
-      canvas.width = ref.current?.clientWidth || window.innerWidth
-      canvas.height = ref.current?.clientHeight || window.innerHeight
+      canvas.width = canvas.clientWidth || window.innerWidth
+      canvas.height = canvas.clientHeight || window.innerHeight
     }
 
-    // Draw a circle in the center
-    const drawCircle = () => {
-      if (!context) return
-      context.clearRect(0, 0, canvas.width, canvas.height)
+    const drawCircle = (x: number, y: number) => {
       context.fillStyle = 'lightblue'
       context.beginPath()
-      context.arc(canvas.width / 2, canvas.height / 2, 8, 0, Math.PI * 2)
+      context.arc(x, y, 8, 0, Math.PI * 2)
       context.fill()
     }
 
-    // Initial draw
-    resizeCanvas()
-    drawCircle()
+    const handleClick = (event: MouseEvent) => {
+      const rect = canvas.getBoundingClientRect()
+      const x = event.clientX - rect.left
+      const y = event.clientY - rect.top
 
-    // Redraw on window resize
-    const redraw = () => {
-      resizeCanvas()
-      drawCircle()
+      drawCircle(x, y)
     }
-    window.addEventListener('resize', redraw)
 
-    // Cleanup on unmount
+    resizeCanvas()
+
+    canvas.addEventListener('click', handleClick)
+    window.addEventListener('resize', resizeCanvas)
+
     return () => {
-      window.removeEventListener('resize', redraw)
+      canvas.removeEventListener('click', handleClick)
+      window.removeEventListener('resize', resizeCanvas)
     }
   }, [])
 
   return (
     <div className={classes.container}>
-      <canvas ref={ref} className={classes.canvas}>Lombardi Canvas</canvas>
+      <canvas ref={ref} className={classes.canvas} />
       <div className={classes.titleContainer}>
         <h1>Lombardi Canvas</h1>
         <p>Click on the above Canvas to add nodes</p>
@@ -55,4 +52,3 @@ export const LombardiCanvas = () => {
     </div>
   )
 }
-
